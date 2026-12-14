@@ -10,13 +10,13 @@ import SwiftUI
         defer { try? FileManager.default.removeItem(at: home); try? FileManager.default.removeItem(at: emptyHome) }
         try Demo.seed(store)
         var count = 0
-        func full(_ name: String, _ store: Store, access: CalendarAccess = .granted, width: CGFloat = 1080, height: CGFloat = 740, dark: Bool = false, _ change: (AppModel) -> Void) async throws {
+        func full(_ name: String, _ store: Store, access: CalendarAccess = .granted, width: CGFloat = 1080, height: CGFloat = 740, dark: Bool = false, _ change: @MainActor (AppModel) -> Void) async throws {
             let model = AppModel(services: Demo.services(store, access: access))
             if access == .granted { model.calendarAccess = .granted; await model.syncCalendar(force: true) } else { await model.syncCalendar() }
             change(model)
             try await draw(RootView().environment(model), name, width, height, dark, folder); count += 1
         }
-        func screen(_ name: String, _ target: Screen, dark: Bool = false, _ change: @escaping (AppModel) -> Void = { _ in }) async throws { try await full(name, store, dark: dark) { $0.screen = target; change($0) } }
+        func screen(_ name: String, _ target: Screen, dark: Bool = false, _ change: @escaping @MainActor (AppModel) -> Void = { _ in }) async throws { try await full(name, store, dark: dark) { $0.screen = target; change($0) } }
 
         try await screen("01-home", .home)
         try await screen("02-home-dark", .home, dark: true)

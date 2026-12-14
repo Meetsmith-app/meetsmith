@@ -19,5 +19,7 @@ jobs:
       - name: Test
         # The fixtures are Hebrew, which also exercises right-to-left text.
         run: MEETSMITH_LANGUAGE=he swift test
+      - name: Release build (as shipped)
+        run: MEETSMITH_UNIVERSAL=1 scripts/build-app.sh release && test -d build/Meetsmith.app
       - name: Installer syntax
         run: bash -n install.sh && bash -n scripts/build-app.sh && bash -n scripts/package-release.sh
