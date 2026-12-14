@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Saves Meetsmith's GitHub numbers to CSV files in stats/, one row per run or per day.
+
+Needs the GitHub CLI signed in with push access to the repository (traffic is visible only to maintainers):
+    gh auth login
+    scripts/stats                 # or: scripts/stats owner/repo
+
+GitHub keeps traffic for 14 days only, so run it at least once a week, ideally daily.
+Files (kept out of git):
+    stats/summary.csv     date, stars, forks, watchers, open issues, release downloads, 14-day views and clones
+    stats/traffic.csv     one row per day: views, unique visitors, clones, unique cloners (merged, never duplicated)
+    stats/downloads.csv   date, release tag, asset, download count
+    stats/referrers.csv   date, site that sent visitors, views, unique visitors (top 10 over 14 days)
+    stats/paths.csv       date, page in the repository, views, unique visitors (top 10 over 14 days)
+"""
+import csv, datetime, json, os, subprocess, sys
+
+REPO = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("MEETSMITH_REPO", "Meetsmith-app/meetsmith")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "stats")
+TODAY = datetime.date.today().isoformat()
+
+def api(path):
+    result = subprocess.run(["gh", "api", "-H", "Accept: application/vnd.github+json", path], capture_output=True, text=True)
+    if result.returncode != 0:
+        sys.exit(f"gh api {path} failed: {result.stderr.strip()}")
+    return json.loads(result.stdout)
+
+def append(name, header, rows):
+    path = os.path.join(OUT, name)
+    new = not os.path.exists(path)
+    with open(path, "a", newline="") as handle:
+        writer = csv.writer(handle)
+        if new: writer.writerow(header)
+        writer.writerows(rows)
+
+def merge_daily(name, header, rows):
+    """Keeps one row per day; a later run replaces the days GitHub reports again."""
+    path = os.path.join(OUT, name)
+    days = {}
+    if os.path.exists(path):
+        with open(path, newline="") as handle:
+            for row in list(csv.reader(handle))[1:]:
+                if row: days[row[0]] = row
+    for row in rows: days[row[0]] = row
+    with open(path, "w", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(header)
+        writer.writerows(days[day] for day in sorted(days))
+
+os.makedirs(OUT, exist_ok=True)
+repo = api(f"repos/{REPO}")
+releases = []
+page = 1
+while True:
+    batch = api(f"repos/{REPO}/releases?per_page=100&page={page}")
+    releases += batch
+    if len(batch) < 100: break
+    page += 1
+downloads = [(TODAY, r["tag_name"], a["name"], a["download_count"]) for r in releases for a in r.get("assets", [])]
+views = api(f"repos/{REPO}/traffic/views")
+clones = api(f"repos/{REPO}/traffic/clones")
+referrers = api(f"repos/{REPO}/traffic/popular/referrers")
+paths = api(f"repos/{REPO}/traffic/popular/paths")
+
+total_downloads = sum(row[3] for row in downloads)
+append("summary.csv",
+       ["date", "stars", "forks", "watchers", "open_issues", "release_downloads", "views_14d", "unique_views_14d", "clones_14d", "unique_clones_14d"],
+       [[TODAY, repo["stargazers_count"], repo["forks_count"], repo["subscribers_count"], repo["open_issues_count"], total_downloads,
+         views["count"], views["uniques"], clones["count"], clones["uniques"]]])
+clone_days = {c["timestamp"][:10]: c for c in clones.get("clones", [])}
+view_days = {v["timestamp"][:10]: v for v in views.get("views", [])}
+merge_daily("traffic.csv", ["day", "views", "unique_views", "clones", "unique_clones"],
+            [[day, view_days.get(day, {}).get("count", 0), view_days.get(day, {}).get("uniques", 0),
+              clone_days.get(day, {}).get("count", 0), clone_days.get(day, {}).get("uniques", 0)]
+             for day in sorted(set(view_days) | set(clone_days))])
+append("downloads.csv", ["date", "tag", "asset", "downloads"], downloads)
+append("referrers.csv", ["date", "referrer", "views", "unique_views"], [[TODAY, r["referrer"], r["count"], r["uniques"]] for r in referrers])
+append("paths.csv", ["date", "path", "views", "unique_views"], [[TODAY, p["path"], p["count"], p["uniques"]] for p in paths])
+
+print(f"{REPO} on {TODAY}: {repo['stargazers_count']} stars, {repo['forks_count']} forks, {total_downloads} downloads, "
+      f"{views['uniques']} visitors and {clones['uniques']} cloners in 14 days. Saved in {os.path.normpath(OUT)}")

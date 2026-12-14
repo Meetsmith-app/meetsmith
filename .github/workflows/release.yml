@@ -1,0 +1,25 @@
+name: Release
+
+# Push a tag like v0.1.0 to build Meetsmith-macOS.zip and attach it to a draft release.
+# Publish the draft on GitHub when it looks right; install.sh downloads the latest published release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: ${{ !github.event.repository.private }}
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: MEETSMITH_LANGUAGE=he swift test
+      - name: Build and zip
+        run: MEETSMITH_VERSION="${GITHUB_REF_NAME#v}" scripts/package-release.sh
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/Meetsmith-macOS.zip dist/Meetsmith-macOS.zip.sha256 --draft --generate-notes --title "Meetsmith ${GITHUB_REF_NAME#v}"

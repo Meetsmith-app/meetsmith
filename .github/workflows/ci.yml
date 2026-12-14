@@ -1,0 +1,23 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    # Runs once the repository is public, where macOS runners are free.
+    if: ${{ !github.event.repository.private }}
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift version
+        run: swift --version
+      - name: Build
+        run: swift build
+      - name: Test
+        # The fixtures are Hebrew, which also exercises right-to-left text.
+        run: MEETSMITH_LANGUAGE=he swift test
+      - name: Installer syntax
+        run: bash -n install.sh && bash -n scripts/build-app.sh && bash -n scripts/package-release.sh
