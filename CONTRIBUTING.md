@@ -5,7 +5,7 @@ Thanks for helping. Bug reports, translations, docs and code are all welcome.
 ## Before you start
 
 - For a bug, open an issue with your macOS version, the AI option you use and the steps that show it.
-- For a bigger change, open an issue or a discussion first so we can agree on the shape.
+- For a bigger change, open an issue or a discussion first so we can agree on the shape together.
 
 ## Build and test
 
@@ -44,7 +44,7 @@ Implement `LLMEngine.stream(_:)`, add a case to `EngineChoice` in `Settings.swif
 
 ## Translations
 
-The interface is English and Hebrew today. To add a language, open an issue and we'll work out the approach together.
+The interface is English and Hebrew today. To add a language, open an issue and I'll work out the approach with you.
 
 ## Code of conduct
 
