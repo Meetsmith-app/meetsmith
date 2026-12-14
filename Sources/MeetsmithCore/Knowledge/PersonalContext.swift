@@ -27,7 +27,7 @@ public enum ContextBuilder {
             for summary in try store.summaries(noteID: note.id) { words.formUnion(HebrewText.tokens(summary.plainText)) }
             for segment in try store.segments(noteID: note.id) { words.formUnion(HebrewText.tokens(segment.text)) }
             // "בתקציב" and "התקציב" count as "תקציב" when the bare word is known to appear somewhere.
-            for word in words where word.count >= 3 && !HebrewText.stopWords.contains(word) && !(word.first == tr(" and ", "ו") && HebrewText.stopWords.contains(String(word.dropFirst()))) && Int(word) == nil { counts[word, default: 0] += 1 }
+            for word in words where word.count >= 3 && !HebrewText.stopWords.contains(word) && !(word.first == "ו" && HebrewText.stopWords.contains(String(word.dropFirst()))) && Int(word) == nil { counts[word, default: 0] += 1 }
         }
         var merged: [String: Int] = [:]
         for (word, count) in counts {
