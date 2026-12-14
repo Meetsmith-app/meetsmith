@@ -18,7 +18,8 @@ main() {
   [ "$major" -ge 26 ] 2>/dev/null || fail "Meetsmith needs macOS 26 or later. This Mac runs $(sw_vers -productVersion)."
 
   local work; work="$(mktemp -d)"
-  trap 'rm -rf "$work"' EXIT
+  # Expanded now: the trap runs after main returns, when the local is gone.
+  trap "rm -rf '$work'" EXIT
 
   local url
   if [ -n "${MEETSMITH_VERSION:-}" ]; then url="https://github.com/$repo/releases/download/v${MEETSMITH_VERSION#v}/$asset"
