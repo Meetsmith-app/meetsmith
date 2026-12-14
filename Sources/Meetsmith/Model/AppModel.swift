@@ -108,8 +108,8 @@ struct Notice: Identifiable, Equatable { let id = UUID(); var text: String; var 
         var loaded = services.store.loadSettings()
         if !loaded.didOnboard || L10n.forced != nil { loaded.adopt(language: L10n.language) }
         settings = loaded
-        L10n.language = settings.language
-        UserDefaults.standard.set(settings.language.code, forKey: "MeetsmithLanguage")
+        L10n.language = loaded.language
+        UserDefaults.standard.set(loaded.language.code, forKey: "MeetsmithLanguage")
         try? services.store.relabelLibrary()
         calendarSync = CalendarSync(source: services.calendar, store: services.store)
         reload()
