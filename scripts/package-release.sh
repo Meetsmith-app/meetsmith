@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds a universal Meetsmith.app and zips it as dist/Meetsmith-macOS.zip, the file install.sh downloads.
-# Usage: MEETSMITH_VERSION=0.1.0 scripts/package-release.sh
+# Usage: MEETSMITH_VERSION=0.1.0 scripts/package-release.sh (CI runs this when VERSION changes)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 MEETSMITH_UNIVERSAL=1 scripts/build-app.sh release
