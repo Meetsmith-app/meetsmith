@@ -25,6 +25,8 @@ main() {
   else url="https://github.com/$repo/releases/latest/download/$asset"; fi
 
   local app=""
+  # The ready-made app is for Apple silicon; Intel Macs build it from source.
+  [ "$(uname -m)" = "arm64" ] || MEETSMITH_FROM_SOURCE=1
   if [ "${MEETSMITH_FROM_SOURCE:-0}" != "1" ]; then
     say "Downloading Meetsmith"
     if curl -fL --progress-bar -o "$work/$asset" "$url"; then
