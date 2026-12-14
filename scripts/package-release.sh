@@ -3,7 +3,7 @@
 # Usage: MEETSMITH_VERSION=0.1.0 scripts/package-release.sh (CI runs this when VERSION changes)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-MEETSMITH_UNIVERSAL=1 scripts/build-app.sh release
+MEETSMITH_SIGN_IDENTITY="${MEETSMITH_SIGN_IDENTITY:--}" MEETSMITH_UNIVERSAL=1 scripts/build-app.sh release
 test -d build/Meetsmith.app
 mkdir -p dist
 rm -f dist/Meetsmith-macOS.zip

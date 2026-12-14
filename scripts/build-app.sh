@@ -13,8 +13,10 @@ version="${version:-0.1.0}"
 arch_flags=()
 if [ "${MEETSMITH_UNIVERSAL:-0}" = "1" ]; then arch_flags=(--arch arm64 --arch x86_64); fi
 
-swift build -c "$mode" "${arch_flags[@]+"${arch_flags[@]}"}"
-bin="$(swift build -c "$mode" "${arch_flags[@]+"${arch_flags[@]}"}" --show-bin-path)/Meetsmith"
+# Source paths are written relative to the project, so the app carries no folder or user name of the Mac that built it.
+path_flags=(-Xswiftc -file-prefix-map -Xswiftc "$(pwd)=.")
+swift build -c "$mode" "${arch_flags[@]+"${arch_flags[@]}"}" "${path_flags[@]}"
+bin="$(swift build -c "$mode" "${arch_flags[@]+"${arch_flags[@]}"}" "${path_flags[@]}" --show-bin-path)/Meetsmith"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 # Assembled and signed outside the project: folders that iCloud or Finder watch add attributes that codesign refuses.
@@ -22,6 +24,8 @@ app="$work/Meetsmith.app"
 
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/en.lproj" "$app/Contents/Resources/he.lproj"
 cp "$bin" "$app/Contents/MacOS/Meetsmith"
+# Release builds drop debug symbols, which also hold build paths.
+if [ "$mode" = "release" ]; then strip -S -x "$app/Contents/MacOS/Meetsmith"; fi
 cp assets/icon/AppIcon.icns "$app/Contents/Resources/Meetsmith.icns"
 
 cat > "$app/Contents/Info.plist" <<PLIST
@@ -62,6 +66,7 @@ STRINGS
 plutil -lint "$app/Contents/Resources/he.lproj/InfoPlist.strings" >/dev/null
 
 # A stable identity keeps the Microphone and System Audio permissions across rebuilds.
+# Published builds pass MEETSMITH_SIGN_IDENTITY=- so no personal certificate goes into the app.
 identity="${MEETSMITH_SIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null | awk '/Apple Development/ {print $2; exit}')}"
 codesign --force --sign "${identity:--}" "$app"
 codesign --verify --strict "$app"
