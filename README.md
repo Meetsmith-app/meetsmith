@@ -7,6 +7,7 @@
   <img alt="macOS 26 or later" src="https://img.shields.io/badge/macOS-26%2B-E9E4DA?labelColor=14171C&logo=apple&logoColor=E9E4DA">
   <img alt="Windows coming soon" src="https://img.shields.io/badge/Windows-soon-F26A2E?labelColor=14171C">
   <img alt="Linux coming soon" src="https://img.shields.io/badge/Linux-soon-F26A2E?labelColor=14171C">
+  <a href="LICENSE.md"><img alt="License FSL-1.1-MIT" src="https://img.shields.io/badge/license-FSL--1.1--MIT-E9E4DA?labelColor=14171C"></a>
   <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-E9E4DA?labelColor=14171C&logo=swift&logoColor=F26A2E">
   <a href="https://github.com/Meetsmith-app/meetsmith/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/Meetsmith-app/meetsmith?color=F26A2E&labelColor=14171C&logo=github"></a>
 </p>
@@ -57,7 +58,7 @@ Meetsmith is that app, cleaned up so anyone can use it. It records on your Mac, 
 | 🤖 **Who writes the notes** | Your AI: Claude, Gemini or OpenAI | Whatever they picked |
 | 👻 **Bot in your call** | Never. It listens to your Mac | Often joins as a guest |
 | 📂 **Your notes** | Local, plus PDF, Word and Markdown | Locked in their app |
-| 🔍 **Code** | Read every line | Closed |
+| 🔍 **Code** | Source available, read every line | Closed |
 
 ## ✨ What it does
 
@@ -133,6 +134,13 @@ Bug reports, translations and pull requests are welcome. Start with [CONTRIBUTIN
 
 ## 📜 License
 
-See [LICENSE](LICENSE).
+Meetsmith is **free to use and source-available** under the [Functional Source License 1.1 (FSL-1.1-MIT)](LICENSE.md).
+
+- ✅ Use it for yourself, at work, for teaching or research, all free.
+- ✅ Read the code, change it, and share your changes under the same terms.
+- 🚫 Don't repackage it as a competing commercial product.
+- 🔓 Every release turns into plain MIT two years after it comes out.
+
+The Meetsmith name and logo belong to me and aren't covered by the license, so a fork needs its own name.
 
 <p align="center"><br><img src="assets/logo/logo-mark-512.png" width="64" alt=""><br><b>Built by one person, for people who'd rather be in the meeting than typing it.</b><br><sub>If Meetsmith saves you a meeting's worth of notes, a ⭐ helps more than you'd think.</sub></p>

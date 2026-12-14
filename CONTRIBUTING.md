@@ -46,6 +46,10 @@ Implement `LLMEngine.stream(_:)`, add a case to `EngineChoice` in `Settings.swif
 
 The interface is English and Hebrew today. To add a language, open an issue and I'll work out the approach with you.
 
+## License of contributions
+
+Meetsmith is licensed under [FSL-1.1-MIT](LICENSE.md). By opening a pull request, you agree that your contribution is licensed under the same terms, and that the project's copyright holder may also license it under other terms in future versions of Meetsmith.
+
 ## Code of conduct
 
 Be kind, assume good intent, and keep discussions about the work.
