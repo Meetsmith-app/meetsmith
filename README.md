@@ -15,6 +15,11 @@
 <h3 align="center">Meeting notes that write themselves.<br>Recorded on your Mac. Written by the AI you already use. No bot in your call.</h3>
 
 <p align="center">
+  <img src="docs/media/meetsmith-promo.gif" alt="Meetsmith in 25 seconds: it notices the meeting, records it, your AI writes the notes, and you can ask questions across meetings" width="100%">
+  <br><sub><a href="docs/media/meetsmith-promo.mp4">Watch it in HD</a></sub>
+</p>
+
+<p align="center">
   <a href="#-install-in-one-line"><b>Install</b></a> ·
   <a href="#-what-it-does">Features</a> ·
   <a href="#-bring-your-own-ai">Your AI</a> ·
@@ -63,7 +68,6 @@ Meetsmith is that app, cleaned up so anyone can use it. It records on your Mac, 
 ## ✨ What it does
 
 <!-- SCREENSHOTS: real app screenshots go here (docs/screenshots/en). -->
-<!-- PROMO: docs/media/meetsmith-promo.gif goes here. -->
 
 **🎙️ Records any meeting.** Zoom, Meet, Teams, Slack huddles, FaceTime, even a phone call through your Mac. Your mic and the other side are captured separately, so it always knows which words are yours.
 
